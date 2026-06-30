@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khảo sát GMHP — Giảm Mỡ Hạnh Phúc</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green-dk:#0F6E56;--green-lt:#E1F5EE;
+  --text:#1a1a1a;--muted:#6b7280;--border:#e5e7eb;
+  --bg:#f9fafb;--white:#fff;--warn-bg:#fffbeb;--error:#ef4444;--r:10px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 60px;font-size:15px;line-height:1.6}
+.wrap{max-width:600px;margin:0 auto}
+
+/* Header */
+.hdr{text-align:center;margin-bottom:24px;padding:24px;background:var(--white);border-radius:var(--r);border:1px solid var(--border)}
+.hdr-brand{font-size:12px;font-weight:700;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.hdr h1{font-size:21px;font-weight:700;margin-bottom:4px}
+.hdr p{font-size:13px;color:var(--muted)}
+.id-badge{display:inline-flex;align-items:center;gap:7px;background:var(--green-lt);border:1px solid #9FE1CB;border-radius:20px;padding:5px 13px;margin-top:12px;font-size:13px;color:var(--green-dk);font-weight:700}
+.id-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+/* Progress */
+.prog-wrap{margin-bottom:16px}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.prog-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s}
+.steps{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+.sdot{width:28px;height:28px;border-radius:50%;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border);color:var(--muted);background:var(--white);transition:all .2s}
+.sdot.active{border-color:var(--green);color:var(--green);background:var(--green-lt)}
+.sdot.done{border-color:var(--green);background:var(--green);color:white}
+
+/* Card */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:14px;display:none}
+.card.active{display:block}
+.card-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.card-sub{font-size:13px;color:var(--muted);padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px}
+
+/* Fields */
+.field{margin-bottom:16px}
+.field>label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.req{color:var(--error);margin-left:2px}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;padding:9px 12px;font-size:14px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+textarea{min-height:76px;resize:vertical}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
+.id-ro{background:var(--bg);border-color:var(--border);color:var(--muted);font-size:14px;letter-spacing:.03em}
+
+/* Choices */
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;align-items:center;gap:0;padding:11px 15px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s}
+.choice:hover{border-color:var(--green);background:var(--green-lt)}
+.choice input{margin-top:0;accent-color:var(--green);flex-shrink:0;width:17px;height:17px;cursor:pointer;margin-right:12px}
+.cl{font-size:13px}
+.cl b{display:block;font-weight:600}
+.cl span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+
+/* Scale */
+.scale{display:flex;gap:5px;margin-top:6px}
+.sbtn{flex:1;padding:7px 2px;text-align:center;font-size:13px;border:1.5px solid var(--border);border-radius:7px;background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s}
+.sbtn:hover{border-color:var(--green);color:var(--green)}
+.sbtn.on{background:var(--green);border-color:var(--green);color:white;font-weight:600}
+
+/* Flag */
+.flag{display:none;align-items:flex-start;gap:7px;background:var(--warn-bg);border:1px solid #fcd34d;border-radius:7px;padding:8px 11px;font-size:12px;color:#92400e;margin-top:8px}
+.flag.show{display:flex}
+
+/* Notice */
+.notice{background:var(--warn-bg);border:1px solid #fcd34d;border-radius:8px;padding:10px 13px;font-size:13px;color:#92400e;margin-bottom:16px}
+.notice-info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+
+/* Nav */
+.nav{display:flex;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--border)}
+.btn{padding:10px 20px;font-size:14px;font-weight:600;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text);cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--green);color:white;border-color:var(--green);flex:1}
+.btn-p:hover{background:var(--green-dk)}
+
+/* Result */
+.result{text-align:center;padding:40px 20px}
+.result-icon{font-size:56px;margin-bottom:16px}
+.result h2{font-size:22px;font-weight:700;margin-bottom:10px}
+.result p{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="hdr-brand">GMHP · Giảm Mỡ Hạnh Phúc</div>
+  <h1>Khảo sát thói quen đầu vào</h1>
+  <p>HLV Lê Công Hiệp · Phiên bản 2.0</p>
+  <div class="id-badge" id="id-badge" style="display:none"><span class="id-dot"></span>Mã: <span id="badge-id"></span></div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-top"><span id="prog-lbl">Phần 1 / 5</span><span id="prog-pct">17%</span></div>
+  <div class="prog-track"><div class="prog-fill" id="prog-bar" style="width:20%"></div></div>
+</div>
+<div class="steps" id="steps"></div>
+
+<form id="form" novalidate>
+<input type="hidden" id="f-id" name="gmhp_id">
+<input type="hidden" id="f-time" name="submitted_at">
+
+<!-- Trang 1: Thông tin + Thải độc -->
+<div class="card active" id="s0">
+  <div class="card-title">Thông tin & Dấu hiệu thải độc</div>
+  <div class="card-sub">Giúp HLV cá nhân hóa lộ trình cho bạn</div>
+  <div class="field">
+    <label>Họ và tên <span class="req">*</span></label>
+    <input type="text" name="ten" id="f-ten" placeholder="Nguyễn Văn A" required>
+  </div>
+  <div class="field">
+    <label>Dấu hiệu thải độc <span style="font-size:12px;color:var(--muted);font-weight:400">(không bắt buộc, có thể chọn nhiều)</span></label>
+    <div class="choices">
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Mệt mỏi dù ngủ đủ giấc"><span class="cl">Mệt mỏi dù ngủ đủ giấc</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Bụng đầy, khó tiêu sau ăn"><span class="cl">Bụng đầy, khó tiêu sau ăn</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Da sạm màu, xám xịt"><span class="cl">Da sạm màu, xám xịt</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Đau đầu thường xuyên"><span class="cl">Đau đầu thường xuyên</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Phân không đều, mùi nặng"><span class="cl">Phân không đều, mùi nặng</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Lưỡi trắng, hơi thở có mùi"><span class="cl">Lưỡi trắng, hơi thở có mùi</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Hay bị dị ứng, mẩn ngứa"><span class="cl">Hay bị dị ứng, mẩn ngứa</span></label>
+      <label class="choice"><input type="checkbox" name="thaidoc" value="Tập trung kém, mơ màng"><span class="cl">Tập trung kém, mơ màng</span></label>
+    </div>
+  </div>
+</div>
+
+<!-- Trang 2: Tiêu hóa & Kháng insulin -->
+<div class="card" id="s3">
+  <div class="card-title">Tiêu hóa & Kháng insulin</div>
+  <div class="card-sub">Chọn các triệu chứng bạn đang gặp phải</div>
+  <div class="field">
+    <label style="font-size:12px;color:var(--muted);font-weight:500;margin-bottom:8px">TIÊU HÓA & GAN <span style="font-weight:400">(có thể chọn nhiều)</span></label>
+    <div class="choices">
+      <label class="choice"><input type="checkbox" name="tieuhoa" value="Táo bón phân ít"><span class="cl">Táo bón, phân ít</span></label>
+      <label class="choice"><input type="checkbox" name="tieuhoa" value="Táo bón phân cứng"><span class="cl">Táo bón, phân cứng</span></label>
+      <label class="choice"><input type="checkbox" name="tieuhoa" value="Trào ngược dạ dày mãn tính"><span class="cl">Trào ngược dạ dày mãn tính</span></label>
+      <label class="choice"><input type="checkbox" name="tieuhoa" value="Gan nhiễm mỡ đã chẩn đoán"><span class="cl">Đã được chẩn đoán gan nhiễm mỡ</span></label>
+    </div>
+  </div>
+  <div class="field" style="margin-top:18px">
+    <label style="font-size:12px;color:var(--muted);font-weight:500;margin-bottom:8px">KHÁNG INSULIN <span style="font-weight:400">(có thể chọn nhiều)</span></label>
+    <div class="choices" id="e-choices">
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Mỡ tập trung ở bụng, vòng eo lớn"><span class="cl">Mỡ tập trung ở bụng, vòng eo lớn</span></label>
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Thèm ngọt dù vừa ăn no"><span class="cl">Thèm ngọt dữ dội dù vừa ăn no</span></label>
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Sau ăn 30–60 phút: buồn ngủ, não sương mù"><span class="cl"><b>Sau bữa chính 30–60 phút: cực kỳ buồn ngủ, não sương mù</b></span></label>
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Da gáy/nách/bẹn thâm sạm (Gai đen)"><span class="cl">Da gáy, nách, bẹn thâm sạm dù vệ sinh kỹ (Gai đen)</span></label>
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Khó giảm cân dù đã thử nhiều cách"><span class="cl">Khó giảm cân dù đã thử nhiều cách</span></label>
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Dễ tăng cân"><span class="cl">Dễ tăng cân</span></label>
+      <label class="choice"><input type="checkbox" name="khanginsulin" value="Đường huyết cao / tiền tiểu đường"><span class="cl">Đường huyết cao / tiền tiểu đường</span></label>
+    </div>
+  </div>
+</div>
+
+<!-- F&G: Giấc ngủ & Tâm lý -->
+<div class="card" id="s4">
+  <div class="card-title">Giấc ngủ & Tâm lý</div>
+  <div class="card-sub">Cortisol cao do thiếu ngủ và stress vô hiệu hóa toàn bộ nỗ lực giảm mỡ</div>
+  <div class="field">
+    <label>Ngủ bao nhiêu tiếng mỗi đêm? <span class="req">*</span></label>
+    <select name="giac_ngu" id="f-ngu" required>
+      <option value="">-- Chọn --</option>
+      <option>Dưới 5 tiếng</option>
+      <option>5–6 tiếng</option>
+      <option>6–7 tiếng</option>
+      <option>7–8 tiếng</option>
+      <option>Trên 8 tiếng</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Mức stress về cân nặng, bữa ăn (1–10)</label>
+    <div class="scale" id="sc-f2"></div>
+  </div>
+  <div class="field">
+    <label>Mức stress công việc, gia đình (1–10)</label>
+    <div class="scale" id="sc-f3"></div>
+  </div>
+  <div class="field">
+    <label>Hay ăn nhiều khi stress hoặc buồn? <span class="req">*</span></label>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="an_camxuc" value="Có — ăn cảm xúc rõ rệt"><span class="cl">Có, thường xuyên</span></label>
+      <label class="choice"><input type="radio" name="an_camxuc" value="Đôi khi"><span class="cl">Đôi khi</span></label>
+      <label class="choice"><input type="radio" name="an_camxuc" value="Không"><span class="cl">Không</span></label>
+    </div>
+  </div>
+  <div class="field">
+    <label>Khi ăn sai 1 bữa, bạn thường làm gì? <span class="req">*</span></label>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="khi_angsai" value="Bỏ cuộc — hôm nay hỏng rồi"><span class="cl">Bỏ cuộc, nghĩ hôm nay hỏng rồi</span></label>
+      <label class="choice"><input type="radio" name="khi_angsai" value="Bắt đầu lại ngay bữa tiếp theo"><span class="cl">Bắt đầu lại ngay bữa tiếp theo</span></label>
+      <label class="choice"><input type="radio" name="khi_angsai" value="Tự trách nhưng cố gắng lại"><span class="cl">Tự trách bản thân nhưng cố gắng lại</span></label>
+    </div>
+  </div>
+</div>
+
+<!-- H&I: Vận động & Ăn uống -->
+<div class="card" id="s5">
+  <div class="card-title">Vận động & Ăn uống</div>
+  <div class="card-sub">Thói quen hiện tại để xây dựng kế hoạch can thiệp phù hợp</div>
+  <div class="field">
+    <label>Thói quen tập luyện hiện tại? <span class="req">*</span></label>
+    <select name="tap_luyen" id="f-tap" required>
+      <option value="">-- Chọn --</option>
+      <option>0 buổi — chưa tập</option>
+      <option>1–2 buổi/tuần tại nhà (không có thiết bị)</option>
+      <option>1–2 buổi/tuần tại nhà (có tạ / thiết bị)</option>
+      <option>3–4 buổi/tuần tại gym</option>
+      <option>5+ buổi/tuần tại gym</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Thường ăn tối lúc mấy giờ? <span class="req">*</span></label>
+    <select name="gio_an_toi" id="f-antoi" required>
+      <option value="">-- Chọn --</option>
+      <option>Trước 18h</option>
+      <option>18–19h</option>
+      <option>19–20h</option>
+      <option>20–21h</option>
+      <option>Sau 21h</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Hay uống gì hàng ngày? <span class="req">*</span></label>
+    <div class="choices">
+      <label class="choice"><input type="checkbox" name="do_uong" value="Nước lọc/khoáng"><span class="cl">Nước lọc / nước khoáng</span></label>
+      <label class="choice"><input type="checkbox" name="do_uong" value="Cà phê đen không đường"><span class="cl">Cà phê đen không đường</span></label>
+      <label class="choice"><input type="checkbox" name="do_uong" value="Trà không đường"><span class="cl">Trà không đường</span></label>
+      <label class="choice"><input type="checkbox" name="do_uong" value="Nước ngọt/có gas"><span class="cl">Nước ngọt, nước có gas</span></label>
+      <label class="choice"><input type="checkbox" name="do_uong" value="Sữa/trà sữa"><span class="cl">Sữa, trà sữa</span></label>
+      <label class="choice"><input type="checkbox" name="do_uong" value="Nước ép trái cây"><span class="cl">Nước ép trái cây</span></label>
+      <label class="choice"><input type="checkbox" name="do_uong" value="Cà phê sữa/đường"><span class="cl">Cà phê sữa, cà phê có đường</span></label>
+    </div>
+  </div>
+</div>
+
+<!-- J: Bệnh lý -->
+<div class="card" id="s6">
+  <div class="card-title">Bệnh lý & Ghi chú</div>
+  <div class="card-sub">Giúp HLV điều chỉnh lộ trình đặc biệt nếu cần</div>
+  <div class="field">
+    <label>Bạn có bệnh lý nền nào không? <span class="req">*</span></label>
+    <div class="choices">
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Tiểu đường T2 — đang dùng insulin"><span class="cl">Tiểu đường T2 — đang dùng insulin</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Bệnh thận giai đoạn 3+"><span class="cl">Bệnh thận giai đoạn 3+</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="PCOS"><span class="cl">PCOS</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Tiền mãn kinh"><span class="cl">Tiền mãn kinh</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Tuyến giáp (suy/cường)"><span class="cl">Tuyến giáp (suy / cường)</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Loãng xương"><span class="cl">Loãng xương</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Sau sinh dưới 6 tháng"><span class="cl">Sau sinh dưới 6 tháng</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Đang mang thai/cho con bú"><span class="cl">Đang mang thai hoặc cho con bú</span></label>
+      <label class="choice"><input type="checkbox" name="benhlyne" value="Không có"><span class="cl">Không có bệnh lý nền</span></label>
+    </div>
+  </div>
+  <div class="field">
+    <label>Ghi chú thêm (thuốc đang dùng, điều HLV cần biết...)</label>
+    <textarea name="ghichu" placeholder="Ví dụ: đang uống thuốc huyết áp, đã từng phẫu thuật dạ dày..."></textarea>
+  </div>
+</div>
+
+<!-- Kết quả -->
+<div class="card" id="s-done">
+  <div class="result" id="r-ok" style="display:none">
+    <div class="result-icon">✅</div>
+    <h2>Gửi thành công!</h2>
+    <p>HLV sẽ phân tích và liên hệ lại trong vòng 24 giờ qua Messenger.</p>
+  </div>
+  <div class="result" id="r-sending">
+    <div class="result-icon">⏳</div>
+    <h2>Đang gửi...</h2>
+    <p>Vui lòng chờ trong giây lát</p>
+  </div>
+  <div class="result" id="r-err" style="display:none">
+    <div class="result-icon">❌</div>
+    <h2>Có lỗi xảy ra</h2>
+    <p id="r-errmsg" style="color:var(--error);margin-top:8px"></p>
+    <button class="btn btn-p" onclick="doSubmit()" style="margin-top:20px;max-width:200px">Thử lại</button>
+  </div>
+</div>
+
+<div class="nav" id="nav">
+  <button type="button" class="btn" id="btn-back" onclick="prev()" style="display:none">← Quay lại</button>
+  <button type="button" class="btn btn-p" id="btn-next" onclick="next()">Tiếp theo →</button>
+</div>
+</form>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const WEB3_KEY = 'c361c33b-0cd5-4044-a464-0ebcdef9521c'; // lch1092@gmail.com
+const WEB3_KEY2 = 'c361c33b-0cd5-4044-a464-0ebcdef9521c'; // nguyenhang — cần key riêng, tạm dùng chung
+// ────────────────────────────────────────────────────────────
+
+const SECS = ['s0','s3','s4','s5','s6','s-done'];
+const LBLS = ['Cơ bản','Tiêu hóa','Tâm lý','Vận động','Bệnh lý','Xong'];
+let cur = 0, f2v = 0, f3v = 0, uid = '';
+
+function initID() {
+  const p = new URLSearchParams(window.location.search);
+  uid = p.get('uid') || p.get('id') || p.get('gmhp_id') || '';
+  document.getElementById('f-id').value = uid;
+
+  // Hiện badge xanh nếu có uid
+  const badge = document.getElementById('id-badge');
+  if (uid && badge) {
+    document.getElementById('badge-id').textContent = uid;
+    badge.style.display = 'inline-flex';
+  }
+
+  // Prefill tên nếu có trong URL
+  const name = p.get('name') || p.get('ten') || '';
+  if (name) {
+    const tenEl = document.getElementById('f-ten');
+    if (tenEl) tenEl.value = decodeURIComponent(name);
+  }
+}
+
+function buildSteps() {
+  const w = document.getElementById('steps'); w.innerHTML = '';
+  LBLS.forEach((l,i) => {
+    const d = document.createElement('div');
+    d.className = 'sdot' + (i===cur?' active':i<cur?' done':'');
+    d.title = l; d.textContent = i<LBLS.length-1?(i+1):'✓';
+    w.appendChild(d);
+  });
+}
+
+function updateProg() {
+  const pct = Math.round(cur/(SECS.length-1)*100);
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-lbl').textContent = cur<SECS.length-1?`Phần ${cur+1} / ${SECS.length-1}`:'Hoàn thành';
+}
+
+function goTo(n) {
+  document.getElementById(SECS[cur]).classList.remove('active');
+  cur = n;
+  document.getElementById(SECS[cur]).classList.add('active');
+  const nav = document.getElementById('nav');
+  nav.style.display = cur===SECS.length-1?'none':'flex';
+  document.getElementById('btn-back').style.display = cur>0?'':'none';
+  document.getElementById('btn-next').textContent = cur===SECS.length-2?'Gửi khảo sát ✓':'Tiếp theo →';
+  updateProg(); buildSteps();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showError(msg, el) {
+  // Highlight ô lỗi
+  if (el) {
+    el.style.borderColor = 'var(--error)';
+    el.style.boxShadow = '0 0 0 3px rgba(239,68,68,.15)';
+    el.focus();
+    setTimeout(() => {
+      el.style.borderColor = '';
+      el.style.boxShadow = '';
+    }, 3000);
+  }
+  // Toast thông báo
+  let toast = document.getElementById('_toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = '_toast';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#ef4444;color:white;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2);transition:opacity .3s';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+}
+
+function validate() {
+  // SECS = ['s0','s3','s4','s5','s6','s-done']
+  // cur=0:Tên+Thải độc | cur=1:Tiêu hóa | cur=2:Giấc ngủ+Tâm lý | cur=3:Vận động | cur=4:Bệnh lý
+  if (cur===0) {
+    const el = document.getElementById('f-ten');
+    if (!el.value.trim()) { showError('Vui lòng nhập họ và tên', el); return false; }
+  }
+  if (cur===2) {
+    if (!document.getElementById('f-ngu').value) { showError('Vui lòng chọn số giờ ngủ', document.getElementById('f-ngu')); return false; }
+    if (!document.querySelector('input[name="an_camxuc"]:checked')) { showError('Vui lòng chọn câu trả lời về ăn cảm xúc'); return false; }
+    if (!document.querySelector('input[name="khi_angsai"]:checked')) { showError('Vui lòng chọn câu trả lời khi ăn sai'); return false; }
+  }
+  if (cur===3) {
+    if (!document.getElementById('f-tap').value) { showError('Vui lòng chọn thói quen tập luyện', document.getElementById('f-tap')); return false; }
+    if (!document.getElementById('f-antoi').value) { showError('Vui lòng chọn giờ ăn tối', document.getElementById('f-antoi')); return false; }
+    if (!document.querySelector('input[name="do_uong"]:checked')) { showError('Vui lòng chọn ít nhất 1 đồ uống'); return false; }
+  }
+  if (cur===4) {
+    if (!document.querySelector('input[name="benhlyne"]:checked')) { showError('Vui lòng chọn bệnh lý nền (chọn "Không có" nếu không có)'); return false; }
+  }
+  return true;
+}
+
+function next() {
+  if (!validate()) return;
+  if (cur === SECS.length-2) { doSubmit(); goTo(cur+1); }
+  else goTo(cur+1);
+}
+function prev() { goTo(cur-1); }
+
+function collect() {
+  const fd = new FormData(document.getElementById('form'));
+  const g = k => fd.get(k)||'';
+  const ga = k => fd.getAll(k).join(', ')||'Không có';
+  const cC = document.querySelectorAll('input[name="thaidoc"]:checked').length;
+  const eC = document.querySelectorAll('input[name="khanginsulin"]:checked').length;
+  return {
+    gmhp_id: uid,
+    ho_ten: g('ten'),
+    dau_hieu_thaidoc: ga('thaidoc'),
+    so_dh_thaidoc: cC,
+    flag_thaidoc: cC>=4?'BẮT BUỘC THẢI ĐỘC':cC>=2?'Tích hợp tháng 2':'Không cần',
+    trieu_chung_tieuhoa: ga('tieuhoa'),
+    dau_hieu_khanginsulin: ga('khanginsulin'),
+    so_dh_khanginsulin: eC,
+    flag_khanginsulin: eC>=3?'Kháng insulin cao — IF #1':eC>=1?'Có dấu hiệu':'Ít dấu hiệu',
+    giac_ngu: g('giac_ngu'),
+    stress_cannang_10: f2v||'',
+    stress_cuocsong_10: f3v||'',
+    an_cam_xuc: g('an_camxuc'),
+    khi_an_sai: g('khi_angsai'),
+    tap_luyen: g('tap_luyen'),
+    do_uong: ga('do_uong'),
+    gio_an_toi: g('gio_an_toi'),
+    benh_ly_nen: ga('benhlyne'),
+    ghi_chu: g('ghichu'),
+    thoi_gian_gui: new Date().toLocaleString('vi-VN'),
+  };
+}
+
+async function doSubmit() {
+  document.getElementById('r-sending').style.display='block';
+  document.getElementById('r-ok').style.display='none';
+  document.getElementById('r-err').style.display='none';
+  const d = collect();
+  const ten = d.ho_ten || 'Khách hàng';
+  const maKH = uid || 'Không có mã';
+
+  // Tạo nội dung email dạng bảng HTML cho coach
+  const flagThaiDoc = d.so_dh_thaidoc >= 4 ? '🔴 BẮT BUỘC THẢI ĐỘC ('+d.so_dh_thaidoc+'/8)' : d.so_dh_thaidoc >= 2 ? '🟡 Tích hợp tháng 2 ('+d.so_dh_thaidoc+'/8)' : '🟢 Không cần ('+d.so_dh_thaidoc+'/8)';
+  const flagInsulin = d.so_dh_khanginsulin >= 3 ? '🔴 Kháng insulin cao — IF ưu tiên #1 ('+d.so_dh_khanginsulin+'/7)' : d.so_dh_khanginsulin >= 1 ? '🟡 Có dấu hiệu ('+d.so_dh_khanginsulin+'/7)' : '🟢 Ít dấu hiệu';
+  const flagNgu = ['Dưới 5 tiếng','5–6 tiếng'].includes(d.giac_ngu) ? '🔴 Dưới 6 tiếng — ưu tiên cải thiện giấc ngủ trước' : '🟢 OK';
+  const flagAntoi = ['20–21h','Sau 21h'].includes(d.gio_an_toi) ? '🔴 Ăn tối muộn — IF bị phá vỡ' : '🟢 OK';
+  const flagStress = f2v >= 7 ? '🔴 Stress cao ('+f2v+'/10) — cần giải quyết tâm lý trước' : '🟢 '+f2v+'/10';
+
+  const msg = `📋 KHẢO SÁT GMHP MỚI
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+👤 THÔNG TIN KHÁCH HÀNG
+• Mã KH: ${maKH}
+• Họ tên: ${ten}
+
+⚡ PHÂN TÍCH NHANH CHO COACH
+• Thải độc: ${flagThaiDoc}
+• Kháng insulin: ${flagInsulin}
+• Giấc ngủ: ${flagNgu}
+• Ăn tối: ${flagAntoi}
+• Stress: ${flagStress}
+
+🫁 TIÊU HÓA & KHÁNG INSULIN
+• Tiêu hóa: ${d.trieu_chung_tieuhoa}
+• Kháng insulin: ${d.dau_hieu_khanginsulin}
+• Thải độc: ${d.dau_hieu_thaidoc}
+
+😴 GIẤC NGỦ & TÂM LÝ
+• Giờ ngủ: ${d.giac_ngu}
+• Stress cân nặng: ${d.stress_cannang_10}/10
+• Stress cuộc sống: ${d.stress_cuocsong_10}/10
+• Ăn cảm xúc: ${d.an_cam_xuc}
+• Khi ăn sai: ${d.khi_an_sai}
+
+🏃 VẬN ĐỘNG & ĂN UỐNG
+• Tập luyện: ${d.tap_luyen}
+• Đồ uống: ${d.do_uong}
+• Giờ ăn tối: ${d.gio_an_toi}
+
+🏥 BỆNH LÝ NỀN
+• ${d.benh_ly_nen}
+
+📝 GHI CHÚ
+${d.ghi_chu || '(Không có)'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⏰ Thời gian: ${d.thoi_gian_gui}`;
+
+  const subject = `[KHẢO SÁT THÓI QUEN GMHP] Khách hàng - ${maKH} - ${ten}`;
+
+  const sendMail = async (accessKey) => {
+    const r = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ access_key: accessKey, subject, from_name: 'GMHP Form', message: msg })
+    });
+    return r.json();
+  };
+
+  // Gửi song song sang n8n webhook (không chặn luồng, không crash nếu lỗi)
+  const N8N_WEBHOOK_URL = 'https://splendid-swallow.pikapod.net/webhook/khao-sat-gmhp';
+  fetch(N8N_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(d)
+  }).catch(()=>{});
+
+  try {
+    const r1 = await sendMail(WEB3_KEY);
+    // Gửi thêm key2 nếu khác key1, không crash nếu lỗi
+    if (WEB3_KEY2 && WEB3_KEY2 !== WEB3_KEY) {
+      sendMail(WEB3_KEY2).catch(()=>{});
+    }
+    document.getElementById('r-sending').style.display='none';
+    if (r1.success) {
+      document.getElementById('r-ok').style.display='block';
+    } else {
+      throw new Error(r1.message || 'Lỗi gửi mail: ' + JSON.stringify(r1));
+    }
+  } catch(e) {
+    document.getElementById('r-sending').style.display='none';
+    document.getElementById('r-err').style.display='block';
+    document.getElementById('r-errmsg').textContent = e.message;
+  }
+}
+
+function buildScale(id, onSel) {
+  const w = document.getElementById(id);
+  for (let i=1;i<=10;i++) {
+    const b = document.createElement('button');
+    b.type='button'; b.className='sbtn'; b.textContent=i;
+    b.onclick=()=>{ w.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('on')); b.classList.add('on'); onSel(i); };
+    w.appendChild(b);
+  }
+}
+
+initID();
+buildSteps();
+updateProg();
+buildScale('sc-f2',v=>{f2v=v;});
+buildScale('sc-f3',v=>{f3v=v;});
+</script>
+</body>
+</html>
